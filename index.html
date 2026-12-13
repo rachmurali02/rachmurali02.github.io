@@ -91,6 +91,19 @@
     .sec-body { grid-column: 4 / 13; }
 
     /* Index of experiments and musings */
+    /* Now reading */
+    .now-reading { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 0 0 36px; }
+    .now-reading .cover { width: 96px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--hair); }
+    .now-reading .cover img { width: 100%; height: 100%; object-fit: cover; }
+    .now-reading .label { display: inline-flex; align-items: center; gap: 8px; }
+    .now-reading .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 2s ease-in-out infinite; }
+    .now-reading h3 { margin-top: 10px; font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -.025em; }
+    .now-reading .sub { margin-top: 6px; color: var(--muted); }
+    .now-reading .by { margin-top: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+    @media (prefers-reduced-motion: reduce) { .now-reading .pulse { animation: none; } }
+    @media (max-width: 640px) { .now-reading { grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; } .now-reading .cover { width: 72px; } .now-reading h3 { font-size: 24px; } }
+
     .index { list-style: none; }
     .index li { border-top: 1px solid var(--hair); }
     .index li:first-child { border-top: 1px solid var(--rule); }
@@ -478,6 +491,15 @@
           <p class="label">Book Bites</p>
         </div>
         <div class="sec-body">
+          <div class="now-reading" data-reveal>
+            <div class="cover"><img src="assets/images/book-bites/bad-blood.svg" alt=""></div>
+            <div>
+              <p class="label red"><span class="pulse" aria-hidden="true"></span>Now reading</p>
+              <h3>Bad Blood</h3>
+              <p class="sub">Secrets and Lies in a Silicon Valley Startup</p>
+              <p class="by">John Carreyrou</p>
+            </div>
+          </div>
           <ol class="index">
             <li data-reveal style="--d:0.0s">
               <a href="posts/book-bites/one-indian-girl.html">
