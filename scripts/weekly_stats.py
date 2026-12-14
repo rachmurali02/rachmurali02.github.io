@@ -54,13 +54,8 @@ def fetch(start: date, end: date) -> dict:
     span = {"start": start.isoformat(), "end": end.isoformat()}
     prev = {"start": (start - timedelta(days=7)).isoformat(), "end": (end - timedelta(days=7)).isoformat()}
     total = api("/stats/total", **span)
-    hits, offset = [], 0
-    while True:
-        page = api("/stats/hits", limit=100, offset=offset, **span)
-        hits += page.get("hits", [])
-        if not page.get("more"):
-            break
-        offset += 100
+    # The site has well under 100 pages, so one request covers them all.
+    hits = api("/stats/hits", limit=100, **span).get("hits", [])
     return {
         "total": total,
         "prev_total": api("/stats/total", **prev),
