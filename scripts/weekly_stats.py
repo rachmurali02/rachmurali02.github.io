@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.parse
+import urllib.error
 import urllib.request
 from datetime import date, timedelta
 
@@ -23,8 +24,12 @@ def api(path: str, **params) -> dict:
         "Authorization": f"Bearer {os.environ['GOATCOUNTER_TOKEN']}",
         "Content-Type": "application/json",
     })
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode("utf-8", "replace")[:500]
+        sys.exit(f"GoatCounter returned {err.code} for {path} {params}: {detail}")
 
 
 def last_week(today: date) -> tuple[date, date]:
@@ -48,6 +53,7 @@ def count(entry: dict) -> int:
 def fetch(start: date, end: date) -> dict:
     span = {"start": start.isoformat(), "end": end.isoformat()}
     prev = {"start": (start - timedelta(days=7)).isoformat(), "end": (end - timedelta(days=7)).isoformat()}
+    total = api("/stats/total", **span)
     hits, offset = [], 0
     while True:
         page = api("/stats/hits", limit=100, offset=offset, **span)
@@ -56,7 +62,7 @@ def fetch(start: date, end: date) -> dict:
             break
         offset += 100
     return {
-        "total": api("/stats/total", **span),
+        "total": total,
         "prev_total": api("/stats/total", **prev),
         "hits": hits,
         "refs": api("/stats/toprefs", limit=10, **span).get("stats", []),
